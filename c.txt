@@ -1,0 +1,192 @@
+
+#include <stdio.h>
+#include <string.h>
+
+/* Define maximum records and fare rate per kilometer */
+#define MAX 50
+#define RATE_PER_KM 15.0
+
+/* Structure to store student bus pass details */
+struct BusPass {
+    int studentID;
+    char name[50];
+    char route[50];
+    float distance;
+    int months;
+    float fee;
+    int isActive;
+};
+
+/* Function prototypes */
+void issuePass(struct BusPass passes[], int *count);
+void viewPasses(struct BusPass passes[], int count);
+void searchPass(struct BusPass passes[], int count);
+void renewPass(struct BusPass passes[], int count);
+
+int main() {
+    struct BusPass passes[MAX];
+    int count = 0;
+    int choice;
+
+    /* Main menu loop */
+    do {
+        printf("\n=== STUDENT BUS PASS SYSTEM ===\n");
+        printf("1. Issue New Bus Pass\n");
+        printf("2. View All Bus Passes\n");
+        printf("3. Search Bus Pass by ID\n");
+        printf("4. Renew Bus Pass\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        /* Execute operation based on user choice */
+        switch (choice) {
+            case 1:
+                issuePass(passes, &count);
+                break;
+            case 2:
+                viewPasses(passes, count);
+                break;
+            case 3:
+                searchPass(passes, count);
+                break;
+            case 4:
+                renewPass(passes, count);
+                break;
+            case 5:
+                printf("Exiting Student Bus Pass System. Goodbye!\n");
+                break;
+            default:
+                printf("Invalid choice! Please enter 1 to 5.\n");
+        }
+    } while (choice != 5);
+
+    return 0;
+}
+
+/* Function to register and issue a new bus pass */
+void issuePass(struct BusPass passes[], int *count) {
+    struct BusPass p;
+
+    if (*count >= MAX) {
+        printf("Error: Maximum pass limit reached.\n");
+        return;
+    }
+
+    printf("\nEnter Student ID: ");
+    scanf("%d", &p.studentID);
+
+    printf("Enter Student Name: ");
+    scanf(" %[^\n]", p.name);
+
+    printf("Enter Bus Route: ");
+    scanf(" %[^\n]", p.route);
+
+    printf("Enter Distance (in km): ");
+    scanf("%f", &p.distance);
+
+    printf("Enter Validity Duration (in months): ");
+    scanf("%d", &p.months);
+
+    /* Calculate total fee and activate pass */
+    p.fee = p.distance * RATE_PER_KM * p.months;
+    p.isActive = 1;
+
+    /* Save record and increment total count */
+    passes[*count] = p;
+    (*count)++;
+
+    printf("\nBus Pass Issued Successfully!\n");
+    printf("Total Fee: Rs. %.2f\n", p.fee);
+}
+
+/* Function to display all issued bus passes */
+void viewPasses(struct BusPass passes[], int count) {
+    int i;
+
+    if (count == 0) {
+        printf("\nNo bus pass records found.\n");
+        return;
+    }
+
+    printf("\nALL STUDENT BUS PASSES\n");
+    for (i = 0; i < count; i++) {
+        printf("\nPass #%d\n", i + 1);
+        printf("Student ID : %d\n", passes[i].studentID);
+        printf("Name       : %s\n", passes[i].name);
+        printf("Route      : %s\n", passes[i].route);
+        printf("Distance   : %.1f km\n", passes[i].distance);
+        printf("Validity   : %d month(s)\n", passes[i].months);
+        printf("Total Fee  : Rs. %.2f\n", passes[i].fee);
+        printf("Status     : %s\n", passes[i].isActive ? "Active" : "Expired");
+    }
+}
+
+/* Function to search for a specific student pass by ID */
+void searchPass(struct BusPass passes[], int count) {
+    int id;
+    int i;
+    int found = 0;
+
+    if (count == 0) {
+        printf("\nNo records available to search.\n");
+        return;
+    }
+
+    printf("\nEnter Student ID to search: ");
+    scanf("%d", &id);
+
+    for (i = 0; i < count; i++) {
+        if (passes[i].studentID == id) {
+            printf("\nBUS PASS FOUND\n");
+            printf("Student ID : %d\n", passes[i].studentID);
+            printf("Name       : %s\n", passes[i].name);
+            printf("Route      : %s\n", passes[i].route);
+            printf("Distance   : %.1f km\n", passes[i].distance);
+            printf("Validity   : %d month(s)\n", passes[i].months);
+            printf("Total Fee  : Rs. %.2f\n", passes[i].fee);
+            printf("Status     : %s\n", passes[i].isActive ? "Active" : "Expired");
+            found = 1;
+            break;
+        }
+    }
+
+    if (!found) {
+        printf("No bus pass found for Student ID %d.\n", id);
+    }
+}
+
+/* Function to renew an existing student bus pass */
+void renewPass(struct BusPass passes[], int count) {
+    int id;
+    int extraMonths;
+    int i;
+    float renewalFee;
+
+    if (count == 0) {
+        printf("\nNo records available to renew.\n");
+        return;
+    }
+
+    printf("\nEnter Student ID to renew: ");
+    scanf("%d", &id);
+
+    for (i = 0; i < count; i++) {
+        if (passes[i].studentID == id) {
+            printf("Current Validity: %d month(s)\n", passes[i].months);
+            printf("Enter additional months to renew: ");
+            scanf("%d", &extraMonths);
+
+            renewalFee = passes[i].distance * RATE_PER_KM * extraMonths;
+            passes[i].months += extraMonths;
+            passes[i].fee += renewalFee;
+            passes[i].isActive = 1;
+
+            printf("Pass Renewed! Renewal Fee: Rs. %.2f\n", renewalFee);
+            printf("New Validity: %d month(s)\n", passes[i].months);
+            return;
+        }
+    }
+
+    printf("Student ID %d not found.\n", id);
+}
